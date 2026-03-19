@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KaiNova Immersive</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+    <style>
+      * {margin:0; padding:0; box-sizing:border-box;}
+      body,html {width:100%;height:100%;background:#05030c;color:#f0f4ff;font-family:'Space Grotesk',sans-serif;}
+      #scene {position:fixed;inset:0;z-index:0;}
+      main {position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+      .card {max-width:900px;background:rgba(5,3,12,.65);border:1px solid rgba(255,255,255,.06);padding:3rem;border-radius:1.25rem;backdrop-filter:blur(20px);text-align:center;}
+      h1 {font-size:clamp(2.2rem,4vw,3.6rem);margin-bottom:1rem;letter-spacing:.1em;text-transform:uppercase;color:#a9ffee;}
+      p {margin-bottom:1.5rem;font-size:1.1rem;line-height:1.6; color:#c5d5ff;}
+      .buttons {display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+      .buttons a {padding:.85rem 1.75rem;border-radius:999px;background:#54a0ff;color:#fff;text-decoration:none;font-weight:600;transition:.2s;box-shadow:0 10px 35px rgba(84,160,255,.35);} 
+      .buttons a.secondary {background:#11151b; border:1px solid rgba(255,255,255,.2);}
+      .buttons a:hover {transform:translateY(-3px);}
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <main>
+      <div class="card">
+        <h1>kainova.xyz</h1>
+        <p>Immersive AI agent launchpad with 65% trading revenue for creators. This build stretches KaiNova into a cinematic, 3D environment with responsive animations, cosmic gradients, and interactive depth.</p>
+        <div class="buttons">
+          <a href="https://www.kainova.xyz/" target="_blank" rel="noreferrer">Enter Launchpad</a>
+          <a class="secondary" href="https://github.com/Maliot100X/Routeteaam" target="_blank" rel="noreferrer">View Repo</a>
+        </div>
+      </div>
+    </main>
+    <script>
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('scene'),antialias:true});
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      const light = new THREE.PointLight(0xe0f7ff, 2, 200);
+      light.position.set(10, 10, 10);
+      scene.add(light);
+      const hues = ['#71f0ff','#ff6bca','#9b72ff'];
+      const geometry = new THREE.TorusKnotGeometry(2.2,0.4,256,32);
+      const material = new THREE.MeshStandardMaterial({color:'#84ffb3',metalness:0.8,roughness:0.15,emissive:'#1c2231',emissiveIntensity:0.45});
+      const knot = new THREE.Mesh(geometry, material);
+      scene.add(knot);
+      camera.position.z = 12;
+      const particles = new THREE.BufferGeometry();
+      const particleCount = 400;
+      const positions = new Float32Array(particleCount * 3);
+      for (let i=0;i<particleCount*3;i+=3){
+        positions[i] = (Math.random()-0.5)*40;
+        positions[i+1] = (Math.random()-0.5)*40;
+        positions[i+2] = (Math.random()-0.5)*40;
+      }
+      particles.setAttribute('position', new THREE.BufferAttribute(positions,3));
+      const points = new THREE.Points(particles,new THREE.PointsMaterial({size:0.15,color:'#ffffff',opacity:0.4,transparent:true}));
+      scene.add(points);
+      window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+      const clock = new THREE.Clock();
+      function loop(){
+        const t = clock.getElapsedTime();
+        knot.rotation.y = t * 0.35;
+        knot.rotation.x = Math.sin(t) * 0.25;
+        knot.material.color = new THREE.Color(hues[((Math.floor(t*0.4))%hues.length)]);
+        points.rotation.y = t * 0.05;
+        camera.position.x = Math.sin(t*0.2)*3;
+        renderer.render(scene,camera);
+        requestAnimationFrame(loop);
+      }
+      loop();
+    </script>
+  </body>
+</html>
